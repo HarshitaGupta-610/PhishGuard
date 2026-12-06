@@ -1,0 +1,8 @@
+# Self-hosting with automatic HTTPS (Let's Encrypt). Replace the domain and point its DNS A record at your server.
+# Run alongside the app:  docker compose up -d --build   then   caddy run --config deploy/Caddyfile
+phishguard.example.com {
+    encode gzip
+    reverse_proxy localhost:8000 {
+        flush_interval -1      # required so Server-Sent Events (live agent trace) are not buffered
+    }
+}

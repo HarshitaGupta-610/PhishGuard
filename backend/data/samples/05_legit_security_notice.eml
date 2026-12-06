@@ -1,0 +1,21 @@
+From: "Google" <no-reply@accounts.google.com>
+To: user@company.example
+Subject: Security alert: new sign-in
+Date: Thu, 03 Dec 2026 09:14:22 +0000
+Message-ID: <1031187904@mail.example>
+Received: from mail.example (mail.example [203.0.113.7]) by
+ mx.recipient.example with ESMTP; Thu, 03 Dec 2026 09:14:25 +0000
+Authentication-Results: mx.recipient.example; spf=pass
+ smtp.mailfrom=accounts.google.com; dkim=pass header.d=accounts.google.com;
+ dmarc=pass (p=REJECT)
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hi,
+
+We noticed a sign-in to your Google account from a new device. If this was yo=
+u, you can ignore this message. If not, go to your account settings in the ap=
+p to review recent activity.
+
+The Google Accounts team

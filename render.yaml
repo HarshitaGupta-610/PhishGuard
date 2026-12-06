@@ -1,0 +1,23 @@
+# Render Blueprint: New + > Blueprint > pick this repo. Builds the Dockerfile (React build + FastAPI in one service).
+# NOTE: not tested by the author - review plans/prices before applying. Free-tier Postgres expires; use a paid plan for real use.
+databases:
+  - name: phishguard-db
+    plan: free
+    databaseName: phishguard
+    user: phishguard
+services:
+  - type: web
+    name: phishguard
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: phishguard-db, property: connectionString }
+      - { key: SEED_ON_STARTUP, value: "false" }
+      - { key: AGENT_STEP_DELAY, value: "0.35" }
+      - { key: BASIC_AUTH_USER, sync: false }       # you will be prompted for these in the dashboard
+      - { key: BASIC_AUTH_PASSWORD, sync: false }
+      - { key: VIRUSTOTAL_API_KEY, sync: false }
+      - { key: URLHAUS_API_KEY, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }

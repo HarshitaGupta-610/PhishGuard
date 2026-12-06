@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080D0B" />
+    <meta name="description" content="PhishGuard — an autonomous AI agent that investigates suspicious emails. Don't just detect. Investigate." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>PhishGuard — Don't Just Detect. Investigate.</title>
+    <style>
+      /* Branded loading screen: paints before any JavaScript runs */
+      html,body{margin:0;background:#080D0B}
+      #boot{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#080D0B;transition:opacity .45s ease,visibility .45s}
+      #boot.hide{opacity:0;visibility:hidden}
+      #boot .box{display:grid;justify-items:center;gap:22px;font-family:system-ui,sans-serif}
+      #boot .mark{position:relative;width:96px;height:96px;overflow:hidden;border-radius:18px}
+      #boot .mark img{width:96px;height:96px;display:block}
+      #boot .beam{position:absolute;left:0;right:0;height:26px;top:-26px;background:linear-gradient(180deg,transparent,rgba(57,255,136,.55),transparent);animation:bootscan 1.5s ease-in-out infinite}
+      #boot .name{color:#EEF5F0;font-size:22px;font-weight:700;letter-spacing:.01em}
+      #boot .tag{color:#8FA396;font-size:13px;margin-top:-14px}
+      #boot .bar{width:160px;height:2px;background:#16221B;border-radius:2px;overflow:hidden}
+      #boot .bar i{display:block;height:100%;width:40%;background:#39FF88;animation:bootbar 1.2s ease-in-out infinite}
+      @keyframes bootscan{0%{top:-26px}100%{top:96px}}
+      @keyframes bootbar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+      @media (prefers-reduced-motion:reduce){#boot .beam,#boot .bar i{animation:none}}
+    </style>
+  </head>
+  <body>
+    <div id="boot" role="status" aria-live="polite">
+      <div class="box">
+        <div class="mark"><img src="/logo.svg" alt="" /><div class="beam"></div></div>
+        <div class="name">PhishGuard</div>
+        <div class="tag">Initialising investigation agent…</div>
+        <div class="bar"><i></i></div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

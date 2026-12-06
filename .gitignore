@@ -1,0 +1,23 @@
+.env
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+frontend/dist/
+.DS_Store
+
+# Environment secrets
+.env.*
+!.env.example
+
+# Additional database files
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log

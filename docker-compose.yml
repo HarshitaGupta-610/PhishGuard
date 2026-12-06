@@ -1,0 +1,18 @@
+# docker compose up --build              -> app on http://localhost:8000 (SQLite in a volume)
+# docker compose --profile postgres up --build   -> same, but backed by PostgreSQL
+services:
+  phishguard:
+    build: .
+    ports: ["8000:8000"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/phishguard.db}
+    volumes: ["pgdata:/data"]
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: phishguard, POSTGRES_PASSWORD: phishguard, POSTGRES_DB: phishguard }
+    volumes: ["pgsql:/var/lib/postgresql/data"]
+volumes: { pgdata: {}, pgsql: {} }

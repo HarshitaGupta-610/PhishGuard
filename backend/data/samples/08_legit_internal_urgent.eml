@@ -1,0 +1,20 @@
+From: "IT Operations" <it-ops@company.example>
+To: all-staff@company.example
+Subject: Urgent: database maintenance tonight 11pm-1am
+Date: Thu, 03 Dec 2026 09:14:22 +0000
+Message-ID: <3134917181@mail.example>
+Received: from mail.example (mail.example [203.0.113.7]) by
+ mx.recipient.example with ESMTP; Thu, 03 Dec 2026 09:14:25 +0000
+Authentication-Results: mx.recipient.example; spf=pass
+ smtp.mailfrom=company.example; dkim=pass header.d=company.example; dmarc=pass
+ (p=QUARANTINE)
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Team,
+
+Urgent: the database server will be down for maintenance tonight from 11pm to=
+ 1am. Please save your work and avoid deployments during this window.
+
+IT Operations
