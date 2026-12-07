@@ -25,8 +25,9 @@ Or with the GitHub CLI: `gh repo create phishguard --private --source . --push`.
 
 | Do this | Why |
 |---|---|
-| Set `BASIC_AUTH_USER` and `BASIC_AUTH_PASSWORD` (long random password) | PhishGuard has no user accounts. Without this, anyone can run investigations on **your** VirusTotal/Gemini quota and read stored emails. |
-| Serve over **HTTPS only** | Basic auth sends the password with every request; the platforms below provide HTTPS automatically. |
+| Serve over **HTTPS only** | Sign-in passwords and the session cookie travel with every request; the platforms below provide HTTPS automatically. The cookie is marked `Secure` automatically over HTTPS. |
+| Know that **anyone can register** | Every account is private, but each one can run investigations on **your** VirusTotal/Gemini quota. Optionally add `BASIC_AUTH_USER` / `BASIC_AUTH_PASSWORD` to put a shared password in front of the sign-in page and keep the site invite-only. |
+| Keep a **backup** of the database | Accounts and every user's history live there. Existing data from before accounts is kept and assigned to the first account (or `LEGACY_DATA_OWNER`). |
 | `SEED_ON_STARTUP=false` | Production should not contain demo data. |
 | Put API keys in the host's **secret/environment** settings, never in files | Keys are only read server-side. |
 | Use PostgreSQL, or a persistent disk for SQLite | Container filesystems are wiped on redeploy; SQLite there loses your history. |

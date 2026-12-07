@@ -13,10 +13,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import dashboard, intel, investigations, settings as settings_api
+from sqlalchemy import update
+
+from .api import auth as auth_api, dashboard, intel, investigations, settings as settings_api
 from .config import BASE_DIR, get_settings
-from .database import init_db
+from .database import SessionLocal, init_db
 from .ml.model import get_metrics
+from .models import Investigation
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("phishguard")
@@ -27,6 +30,10 @@ DIST = BASE_DIR.parent / "frontend" / "dist"
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    with SessionLocal() as db:  # background work does not survive a restart; say so instead of showing "running" forever
+        db.execute(update(Investigation).where(Investigation.status.in_(("queued", "running"))).values(
+            status="failed", error="The server restarted before this investigation finished. Please start it again."))
+        db.commit()
     get_metrics()  # trains the model on first start if no artifact exists
     if cfg.seed_on_startup:
         from .seed import seed_if_empty
@@ -40,12 +47,12 @@ if "telemetry" in inspect.signature(FastAPI.__init__).parameters:  # newer FastA
 app = FastAPI(title="PhishGuard API", version="1.0.0", lifespan=lifespan,
               description="Autonomous phishing investigation agent. Interactive docs at /docs (Swagger) and /redoc.", **_extra)
 app.add_middleware(CORSMiddleware, allow_origins=cfg.cors_list, allow_methods=["*"], allow_headers=["*"])
-for r in (investigations.router, dashboard.router, intel.router, settings_api.router):
+for r in (auth_api.router, investigations.router, dashboard.router, intel.router, settings_api.public, settings_api.router):
     app.include_router(r)
 
 
 class BasicAuthMiddleware:
-    """Optional HTTP Basic auth for the whole app (UI + API + SSE). Enabled when BOTH env vars are set.
+    """Optional extra HTTP Basic auth in front of the whole app (UI + API + SSE), on top of the per-user sign-in. Enabled when BOTH env vars are set.
     /api/health stays open for platform health checks. Always use HTTPS when this is enabled.
     Implemented as a pure ASGI middleware (not BaseHTTPMiddleware) so Server-Sent Events stream untouched."""
 

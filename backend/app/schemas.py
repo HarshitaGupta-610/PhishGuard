@@ -4,6 +4,19 @@ from datetime import datetime
 from pydantic import BaseModel, Field, field_validator
 
 
+class AuthRequest(BaseModel):
+    """Register / sign-in body. Rules are checked in the endpoint so the messages can be plain language."""
+    username: str = Field("", max_length=100)
+    password: str = Field("", max_length=300)
+
+
+class UserOut(BaseModel):
+    id: str
+    username: str
+
+    model_config = {"from_attributes": True}
+
+
 class InvestigationCreate(BaseModel):
     raw_email: str = Field(..., min_length=1, max_length=5_000_000, description="Raw RFC-822 email or pasted body text")
     filename: str | None = Field(None, max_length=255)

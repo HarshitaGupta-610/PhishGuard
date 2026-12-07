@@ -8,9 +8,10 @@ import '@fontsource/ibm-plex-mono/500.css'
 import './styles/global.css'
 import App from './App.jsx'
 import { ToastProvider } from './components/ui.jsx'
+import { AuthProvider } from './auth.jsx'
 
 createRoot(document.getElementById('root')).render(
-  <React.StrictMode><BrowserRouter><ToastProvider><App /></ToastProvider></BrowserRouter></React.StrictMode>
+  <React.StrictMode><BrowserRouter><ToastProvider><AuthProvider><App /></AuthProvider></ToastProvider></BrowserRouter></React.StrictMode>
 )
 
 // Keep the branded loading screen up briefly so the scan animation is seen, then fade it out.

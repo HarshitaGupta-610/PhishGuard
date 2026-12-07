@@ -227,3 +227,33 @@ mark.low{background:rgba(182,255,92,.12);color:var(--lime);border-color:var(--li
 .stack{grid-template-columns:minmax(0,1fr)}
 code,.mono{overflow-wrap:anywhere}
 .note>div{min-width:0;overflow-wrap:anywhere}
+
+/* ---------- accounts: sign in / register, account block, first-time guidance */
+.auth{min-height:100vh;display:grid;place-items:center;padding:28px 18px}
+.auth-card{width:min(440px,100%)}
+.auth-card .brand{justify-content:center;padding-bottom:20px}
+.auth-foot{text-align:center;margin-top:16px;font-size:12.5px}
+.pw{position:relative;display:block}
+.pw .input{padding-right:46px}
+.pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:6px 8px;border-color:transparent}
+label.field small{color:var(--dim);font-size:12.5px;line-height:1.45}
+.rail .who{margin-top:auto;display:grid;gap:8px;padding:12px;border-top:1px solid var(--line-2);font-size:13px;color:var(--muted)}
+.rail .who b{color:var(--text);font-weight:600}
+.rail .who .trunc{max-width:100%}
+.rail .who+.foot{margin-top:0;border-top:0;padding-top:0}
+.mobile-bar .signout{margin-left:auto}
+@media (max-width:900px){.rail .who{display:none}}
+.caption{margin:0;padding:12px 22px 0}
+.panel-pad .caption{padding:0 0 12px}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.howto>div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:20px 22px;border-right:1px solid var(--line-2)}
+.howto>div:last-child{border-right:0}
+.howto .num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--font-display);color:#04110A;background:var(--neon)}
+.howto b{display:block;margin-bottom:2px}
+@media (max-width:900px){.howto{grid-template-columns:minmax(0,1fr)}.howto>div{border-right:0;border-bottom:1px solid var(--line-2)}.howto>div:last-child{border-bottom:0}}
+.note.tip{margin-bottom:18px;align-items:flex-start;border-color:rgba(111,194,255,.3);background:rgba(111,194,255,.06)}
+.note.tip>svg{color:var(--info)} .note.tip .btn{margin-left:auto;flex:none}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.chip.skipped svg,.chip svg{flex:none}
+details.more>summary{cursor:pointer;color:var(--neon);font-weight:600;font-size:13.5px;padding:2px 0}
+details.more[open]>summary{margin-bottom:12px}

@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from ..config import get_settings
 from ..database import SessionLocal
-from ..models import AgentStep, Investigation, Preference
+from ..models import AgentStep, Investigation, UserPreference
 from . import report as report_mod
 from .planner import Planner
 from .state import DEFAULT_PREFS, InvestigationState, ToolResult
@@ -19,11 +19,13 @@ from .tools import TOOLS
 log = logging.getLogger("phishguard.agent")
 
 
-def load_prefs(db) -> dict:
+def load_prefs(db, user_id: str | None = None) -> dict:
+    """The user's saved preferences on top of the defaults. Without a user (e.g. legacy rows) the defaults apply."""
     prefs = dict(DEFAULT_PREFS)
-    for row in db.execute(select(Preference)).scalars():
-        if row.key in prefs:
-            prefs[row.key] = row.value
+    if user_id is not None:
+        for row in db.execute(select(UserPreference).where(UserPreference.user_id == user_id)).scalars():
+            if row.key in prefs:
+                prefs[row.key] = row.value
     return prefs
 
 
@@ -65,7 +67,7 @@ def run_investigation(investigation_id: str, delay: float | None = None) -> None
         db.commit()
         slog = StepLog(db, investigation_id, settings.agent_step_delay if delay is None else delay)
         try:
-            state = InvestigationState(investigation_id, inv.raw_email.encode("utf-8", "replace"), prefs=load_prefs(db))
+            state = InvestigationState(investigation_id, inv.raw_email.encode("utf-8", "replace"), prefs=load_prefs(db, inv.user_id))
             planner = Planner(state)
             slog.instant("plan", "Investigation started", f"Received {len(state.raw)} bytes. Prefs: external intel "
                          f"{'on' if state.prefs['use_external_intel'] else 'off'}, Gemini {'on' if state.prefs['share_with_gemini'] else 'off'}.")

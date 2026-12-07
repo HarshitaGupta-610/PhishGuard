@@ -6,7 +6,7 @@ import { fmtDate, riskColor } from '../lib'
 import RiskGauge from '../components/RiskGauge.jsx'
 import ThreatGraph, { GraphLegend } from '../components/ThreatGraph.jsx'
 import { EvidenceList } from '../components/Evidence.jsx'
-import { ErrorBox, Note, Panel, Spinner, StatusChip, VerdictChip, useToast } from '../components/ui.jsx'
+import { Caption, Empty, ErrorBox, Note, Panel, Spinner, StatusChip, VerdictChip, useToast } from '../components/ui.jsx'
 
 function ProviderRow({ r }) {
   const bad = r.status === 'ok' && r.malicious
@@ -38,15 +38,15 @@ export default function ThreatIntel() {
 
   return (
     <div className="page">
-      <div className="page-head"><div><h1>Threat intelligence</h1><p className="sub" style={{ marginTop: 6 }}>Investigate a URL or domain without visiting it, and see how indicators connect across your investigations.</p></div></div>
+      <div className="page-head"><div><h1>Threat intelligence</h1><p className="sub" style={{ marginTop: 6 }}>Not sure about a link or website? Paste it to see whether it looks dangerous, without visiting it. Below, see how the websites in your investigated emails connect.</p></div></div>
 
       <Panel pad>
         <form className="row wrap" onSubmit={run}>
           <div style={{ flex: 1, minWidth: 260, position: 'relative' }}><Search size={17} style={{ position: 'absolute', left: 13, top: 13, color: 'var(--muted)' }} />
-            <input className="input mono" style={{ paddingLeft: 38 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="https://paypa1-login.example/verify  or  paypa1-login.example" aria-label="URL or domain" /></div>
-          <button className="btn btn-primary" disabled={busy || !q.trim()}>{busy ? <><Spinner /> Investigating…</> : <><Radar size={17} /> Investigate indicator</>}</button>
+            <input className="input mono" style={{ paddingLeft: 38 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="https://paypa1-login.example/verify  or  paypa1-login.example" aria-label="Link or website name" /></div>
+          <button className="btn btn-primary" disabled={busy || !q.trim()}>{busy ? <><Spinner /> Investigating…</> : <><Radar size={17} /> Check this link</>}</button>
         </form>
-        {recent.length > 0 && <div className="row wrap" style={{ marginTop: 12, gap: 8 }}><span className="sub">Recent:</span>{recent.slice(0, 6).map((r) => <button key={r.id} className="sample mono" onClick={() => run(null, r.indicator)} title={fmtDate(r.created_at)}>{r.indicator.replace(/^https?:\/\//, '').slice(0, 34)}</button>)}</div>}
+        {recent.length > 0 && <div className="row wrap" style={{ marginTop: 12, gap: 8 }}><span className="sub">Your recent checks:</span>{recent.slice(0, 6).map((r) => <button key={r.id} className="sample mono" onClick={() => run(null, r.indicator)} title={fmtDate(r.created_at)}>{r.indicator.replace(/^https?:\/\//, '').slice(0, 34)}</button>)}</div>}
         <div style={{ marginTop: 12 }}><ErrorBox error={err} /></div>
       </Panel>
 
@@ -58,20 +58,23 @@ export default function ThreatIntel() {
                 <div className="mono" style={{ overflowWrap: 'anywhere', marginBottom: 8 }}>{res.indicator}</div>
                 {res.analysis.lookalike?.brand && <Note kind="bad">Imitates <b>{res.analysis.lookalike.brand}</b> ({res.analysis.lookalike.legit_domain}): {res.analysis.lookalike.explanation}</Note>}</div></div>
           </Panel>
-          <Panel title="Reputation providers" icon={Network}>
-            {res.providers_available.length === 0 && <div style={{ padding: '14px 22px 0' }}><Note kind="warn">No threat-intel provider is configured, so only local analysis ran. Add VIRUSTOTAL_API_KEY / URLHAUS_API_KEY (see Settings). The score reflects local heuristics only.</Note></div>}
+          <Panel title="Online reputation checks" icon={Network}>
+            <Caption>Security services (VirusTotal and URLhaus) keep lists of websites already reported as dangerous. “Not checked” means that service could not be asked, not that the link is safe.</Caption>
+            {res.providers_available.length === 0 && <div style={{ padding: '14px 22px 0' }}><Note kind="warn">No online reputation service is set up on this site, so this result is based only on PhishGuard's own look at the link's name and shape. Treat it as a hint, not a guarantee.</Note></div>}
             <div className="divide" style={{ paddingBottom: 6 }}>{[...res.url_intel, ...res.domain_intel].map((r, i) => <ProviderRow key={i} r={r} />)}
               {!res.url_intel.length && !res.domain_intel.length && <div className="empty">No provider results.</div>}</div>
           </Panel>
-          <Panel title="Evidence" icon={Search}><EvidenceList items={res.evidence} /></Panel>
+          <Panel title="What was found" icon={Search}><EvidenceList items={res.evidence} /></Panel>
         </div>
-        <Panel title="Indicator graph" icon={Network}><ThreatGraph nodes={res.graph.nodes} edges={res.graph.edges} height={300} /></Panel>
+        <Panel title="How this link connects" icon={Network}><ThreatGraph nodes={res.graph.nodes} edges={res.graph.edges} height={300} /></Panel>
       </div>}
 
-      <Panel title="Campaign map" icon={Network} className="" action={<div className="row wrap"><label className="row sub" style={{ gap: 6 }}><input type="checkbox" checked={urls} onChange={(e) => setUrls(e.target.checked)} /> show URLs</label>
+      <Panel title="Connections between your emails" icon={Network} className="" action={<div className="row wrap"><label className="row sub" style={{ gap: 6 }}><input type="checkbox" checked={urls} onChange={(e) => setUrls(e.target.checked)} /> show URLs</label>
         <select style={{ width: 150 }} value={minRisk} onChange={(e) => setMinRisk(+e.target.value)} aria-label="Minimum risk"><option value={0}>All emails</option><option value={40}>Risk ≥ 40</option><option value={70}>Risk ≥ 70</option></select></div>}>
-        {graph ? <><ThreatGraph nodes={graph.nodes} edges={graph.edges} height={480} onNodeClick={onNode} /><GraphLegend />
-          <div className="sub" style={{ padding: '0 22px 16px' }}>{graph.stats.emails} emails · {graph.stats.domains} domains · {graph.stats.shared_domains} domains shared by more than one email. Click an email to open it, or a domain to investigate it. Drag nodes to rearrange.</div></> : <div className="empty"><Spinner /></div>}
+        {graph ? (graph.nodes.length === 0
+          ? <Empty icon={Network} title="Nothing to map yet">Once you have investigated some emails, the websites they mention appear here. If several suspicious emails point to the same website, they may come from the same scam campaign.</Empty>
+          : <><Caption>Each email is linked to the websites it mentions. When several emails share a website, that website becomes a hub, which can reveal one scam campaign sending many messages.</Caption><ThreatGraph nodes={graph.nodes} edges={graph.edges} height={480} onNodeClick={onNode} /><GraphLegend />
+            <div className="sub" style={{ padding: '0 22px 16px' }}>{graph.stats.emails} emails · {graph.stats.domains} websites · {graph.stats.shared_domains} shared by more than one email. Click an email to open it, or a website to check it. Drag nodes to rearrange.</div></>) : <div className="empty"><Spinner /></div>}
       </Panel>
     </div>
   )

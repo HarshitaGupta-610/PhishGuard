@@ -14,6 +14,7 @@ export const Empty = ({ icon: Icon = SearchX, title, children }) => (
   <div className="empty"><Icon size={30} /><h3 style={{ color: 'var(--text)', marginBottom: 6 }}>{title}</h3><div>{children}</div></div>
 )
 export const ErrorBox = ({ error }) => error ? <div className="note bad" role="alert"><AlertTriangle size={17} /><div>{String(error.message || error)}</div></div> : null
+export const Caption = ({ children }) => <p className="sub caption">{children}</p>
 export const Note = ({ kind = '', icon: Icon = Info, children }) => <div className={`note ${kind}`}><Icon size={17} /><div>{children}</div></div>
 
 export function Panel({ title, icon: Icon, action, children, pad = false, className = '' }) {

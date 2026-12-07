@@ -6,19 +6,21 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..auth import current_user
 from ..database import get_db
 from ..ml.model import get_metrics
-from ..models import Investigation
+from ..models import Investigation, User
 from ..schemas import InvestigationSummary
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
 
 @router.get("/stats")
-def stats(days: int = 14, db: Session = Depends(get_db)):
-    done = Investigation.status == "completed"
-    total = db.scalar(select(func.count()).select_from(Investigation)) or 0
-    running = db.scalar(select(func.count()).select_from(Investigation).where(Investigation.status.in_(("queued", "running")))) or 0
+def stats(days: int = 14, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    mine = Investigation.user_id == user.id  # every number on the dashboard is computed from this user's rows only
+    done = (Investigation.status == "completed") & mine
+    total = db.scalar(select(func.count()).select_from(Investigation).where(mine)) or 0
+    running = db.scalar(select(func.count()).select_from(Investigation).where(mine, Investigation.status.in_(("queued", "running")))) or 0
     by_verdict = {v: c for v, c in db.execute(select(Investigation.verdict, func.count()).where(done).group_by(Investigation.verdict))}
     avg = db.scalar(select(func.avg(Investigation.risk_score)).where(done))
     rows = db.execute(select(Investigation.created_at, Investigation.verdict, Investigation.risk_score, Investigation.sender_domain, Investigation.report).where(done)).all()
@@ -39,7 +41,7 @@ def stats(days: int = 14, db: Session = Depends(get_db)):
             if e["points"] > 0 or e["kind"] == "intel":
                 cats[e["category"]] += 1
                 titles[e["title"].split(" (")[0]] += 1
-    recent = db.scalars(select(Investigation).order_by(Investigation.created_at.desc()).limit(8))
+    recent = db.scalars(select(Investigation).where(mine).order_by(Investigation.created_at.desc()).limit(8))
     m = get_metrics() or {}
     return {
         "total": total, "running": running, "completed": sum(by_verdict.values()),

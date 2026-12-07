@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Ban, Brain, FileSearch, Fingerprint, Globe, Link2, Scale, ShieldCheck, Wrench } from 'lucide-react'
 import Logo from '../components/Logo.jsx'
+import { useAuth } from '../auth.jsx'
 
 const STEPS = [
   ['parse_email()', 'Headers, body, 2 links, 0 attachments'],
@@ -73,14 +74,17 @@ const FEATURES = [
 ]
 
 export default function Landing() {
+  const { user } = useAuth()
+  const start = user ? '/app/investigate' : '/register'   // new visitors create an account first; signed-in users go straight to work
   return (
     <div className="land">
       <header className="nav">
         <Link to="/" className="brand" style={{ padding: 0 }}><Logo /> PhishGuard</Link>
         <nav className="links"><a href="#how">How it works</a><a href="#features">Capabilities</a><a href="#honest">Guarantees</a></nav>
         <span className="spacer" />
-        <Link className="btn btn-sm" to="/app">Dashboard</Link>
-        <Link className="btn btn-primary btn-sm" to="/app/investigate">Investigate an email</Link>
+        {user
+          ? <><Link className="btn btn-sm" to="/app">Dashboard</Link><Link className="btn btn-primary btn-sm" to="/app/investigate">Investigate an email</Link></>
+          : <><Link className="btn btn-sm" to="/login">Sign in</Link><Link className="btn btn-primary btn-sm" to="/register">Create account</Link></>}
       </header>
 
       <section className="hero">
@@ -88,7 +92,7 @@ export default function Landing() {
           <h1>Don't just detect.<em>Investigate.</em></h1>
           <p className="lead">PhishGuard is an autonomous agent that works a suspicious email the way a security analyst would: it plans, runs specialised tools, weighs the evidence, asks what is still missing, and shows its work.</p>
           <div className="row wrap" style={{ gap: 12 }}>
-            <Link className="btn btn-primary btn-lg" to="/app/investigate">Investigate an email <ArrowRight size={18} /></Link>
+            <Link className="btn btn-primary btn-lg" to={start}>{user ? 'Investigate an email' : 'Create your account'} <ArrowRight size={18} /></Link>
             <a className="btn btn-lg btn-ghost" href="#how">See how it works</a>
           </div>
         </div>
@@ -117,8 +121,8 @@ export default function Landing() {
       </section>
 
       <div className="cta-band">
-        <div><h2 style={{ marginBottom: 6 }}>Got a message you don't trust?</h2><p className="sub">Paste it or drop an .eml file and watch the agent work.</p></div>
-        <Link className="btn btn-primary btn-lg" to="/app/investigate">Start an investigation <ArrowRight size={18} /></Link>
+        <div><h2 style={{ marginBottom: 6 }}>Got a message you don't trust?</h2><p className="sub">Paste it or drop an .eml file and watch the agent work. {user ? '' : 'Create an account in seconds: just a username and password.'}</p></div>
+        <Link className="btn btn-primary btn-lg" to={start}>{user ? 'Start an investigation' : 'Get started'} <ArrowRight size={18} /></Link>
       </div>
       <footer className="foot-land"><span>PhishGuard — Don't Just Detect. Investigate.</span><span>Decision support, not a guarantee. Verify high-stakes messages through a trusted channel.</span></footer>
     </div>

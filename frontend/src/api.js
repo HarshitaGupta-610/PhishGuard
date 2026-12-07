@@ -6,11 +6,12 @@ async function req(method, url, body, isForm = false) {
     else { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body) }
   }
   let res
-  try { res = await fetch(url, opts) } catch { throw new Error('Cannot reach the PhishGuard backend. Is it running on port 8000?') }
+  try { res = await fetch(url, opts) } catch { throw new Error('Cannot reach PhishGuard. Check your internet connection and try again.') }
   if (res.status === 204) return null
   const ct = res.headers.get('content-type') || ''
   const data = ct.includes('json') ? await res.json() : await res.text()
   if (!res.ok) {
+    if (res.status === 401 && !url.startsWith('/api/auth/')) window.dispatchEvent(new Event('pg:signed-out')) // session expired: AuthProvider sends the user to sign in
     const d = data && data.detail
     throw new Error(typeof d === 'string' ? d : Array.isArray(d) ? d.map(x => x.msg).join('; ') : `Request failed (${res.status})`)
   }

@@ -38,7 +38,9 @@ npm run dev                          # http://localhost:5173  (proxies /api to :
 
 `make setup / train / test / backend / frontend / build` wraps the same commands (Linux/macOS).
 
-On first start the backend trains the model if the artifact is missing (or incompatible with your scikit-learn version) and seeds ~22 sample investigations by running the **real agent** over bundled fictional emails (disable with `SEED_ON_STARTUP=false`). Seeded rows are labelled "sample data" in the UI.
+On first start the backend trains the model if the artifact is missing (or incompatible with your scikit-learn version). Open the site and **create an account** (a username and password); everything you investigate is saved to that account. Optionally set `SEED_ON_STARTUP=true` to fill an empty database with ~22 sample investigations produced by the real agent; they are assigned to the first account that registers.
+
+**Upgrading an existing install:** start the new version against your current database. The new `users`/session tables and owner columns are added in place, no rows are deleted, and existing investigations, lookups and preferences are handed to the first account you register (or to `LEGACY_DATA_OWNER` if you set it).
 
 ### Docker (configuration provided, see "Verification status")
 ```bash
@@ -86,8 +88,8 @@ email → Planner ─► parse_email → analyze_content / extract_urls / check_
 ```
 backend/
   app/
-    main.py config.py database.py models.py schemas.py seed.py
-    api/            investigations.py dashboard.py intel.py settings.py     # REST + SSE routes
+    main.py config.py database.py models.py schemas.py seed.py auth.py security.py
+    api/            auth.py investigations.py dashboard.py intel.py settings.py     # REST + SSE routes
     agent/          planner.py tools.py orchestrator.py state.py report.py lookup.py
     analyzers/      email_parser.py content.py domain.py auth.py sender.py
     reasoning/      predicates.py fuzzy.py scoring.py evidence.py
@@ -103,9 +105,9 @@ docs/API.md  Dockerfile  docker-compose.yml  .env.example  Makefile
 ## 6. Tests
 
 ```bash
-cd backend && python -m pytest -q      # 33 tests
+cd backend && python -m pytest -q
 ```
-Covers: deployment helpers (database-URL normalisation, auth), email/HTML/attachment parsing, lookalike domains, SPF/DKIM/DMARC parsing, sender spoofing, predicate/fuzzy/scoring logic, ML training + inference, VirusTotal/URLhaus/Gemini response handling via mocked HTTP (including "unavailable", 404, 429 and network errors), the full agent workflow on all samples, SSE streaming, upload validation, filtering, exports, dashboard, graph, preferences and indicator lookup.
+Covers: accounts and sessions, sign-in required on every data route, two-user data isolation, persistence across logout and restart, migration of pre-accounts data, deployment helpers (database-URL normalisation, auth), email/HTML/attachment parsing, lookalike domains, SPF/DKIM/DMARC parsing, sender spoofing, predicate/fuzzy/scoring logic, ML training + inference, VirusTotal/URLhaus/Gemini response handling via mocked HTTP (including "unavailable", 404, 429 and network errors), the full agent workflow on all samples, SSE streaming, upload validation, filtering, exports, dashboard, graph, preferences and indicator lookup.
 
 ## 7. Safety model
 
@@ -113,12 +115,13 @@ Covers: deployment helpers (database-URL normalisation, auth), email/HTML/attach
 * Uploads: `.eml`/`.txt` only, size-limited, parsed as data. Emails are stored in your local database.
 * Gemini receives only a redacted evidence summary (titles, domains, scores), never the email body, and can be disabled in Settings.
 * API keys live in server-side environment variables and are never returned by the API.
-* There are no user accounts. For any public deployment set `BASIC_AUTH_USER` / `BASIC_AUTH_PASSWORD` (HTTP Basic auth over HTTPS protects the UI, API and live stream).
+* **Accounts:** anyone can register. Passwords are hashed with scrypt (random salt per password); sessions are random tokens in an `HttpOnly` cookie and only their SHA-256 is stored. Every data endpoint requires sign-in and filters by the owner on the server, so another user's id returns 404. Failed sign-ins and sign-ups are rate-limited. Serve over HTTPS. `BASIC_AUTH_USER` / `BASIC_AUTH_PASSWORD` remain available as an optional extra password in front of the whole site.
+* VirusTotal/URLhaus/Gemini keys are shared by all users of a deployment; they are never returned by the API.
 
 ## 8. Known limitations
 
 * No live DNS/WHOIS: SPF/DKIM/DMARC are read from headers recorded by the receiving server (absent headers are reported as unavailable, not guessed); domain age is only known when VirusTotal supplies it.
 * Registered-domain extraction uses a small built-in public-suffix list, not the full PSL.
 * Attachments are not malware-scanned. `.msg` files are unsupported (export as `.eml`).
-* English-centric lexicon and training data. No user accounts or multi-user support (only the optional shared Basic-auth password).
+* English-centric lexicon and training data. Accounts have no password reset or email verification (no email is collected); a forgotten password cannot be recovered.
 * Seeded sample investigations were produced offline (no intelligence keys), so they show reputation as unavailable.

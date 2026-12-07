@@ -22,9 +22,8 @@ export default function AgentTrace({ steps = [], running = false, maxHeight }) {
         <div key={s.id ?? s.seq} className={`step enter ${s.phase} ${s.status}`}>
           <div className="ic"><Icon step={s} /></div>
           <div>
-            <div className="t">
+            <div className="t" title={s.tool ? `Tool: ${s.tool}` : undefined}>
               {s.title}
-              {s.tool && <span className="mono" style={{ color: 'var(--dim)' }}>{s.tool}()</span>}
               {s.phase === 'tool' && s.status !== 'running' && s.status !== 'completed' && <StatusChip status={s.status} />}
               {s.duration_ms != null && s.phase === 'tool' && <span className="ms">{s.duration_ms} ms</span>}
             </div>
@@ -32,7 +31,7 @@ export default function AgentTrace({ steps = [], running = false, maxHeight }) {
           </div>
         </div>
       ))}
-      {running && steps.length === 0 && <div className="step plan running"><div className="ic"><Loader2 size={15} className="spin" /></div><div><div className="t pulse">Agent starting…</div></div></div>}
+      {running && steps.length === 0 && <div className="step plan running"><div className="ic"><Loader2 size={15} className="spin" /></div><div><div className="t pulse">Getting started…</div></div></div>}
       <div ref={end} />
     </div>
   )

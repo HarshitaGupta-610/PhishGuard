@@ -34,10 +34,10 @@ def parse_indicator(raw: str) -> tuple[str, str, str]:
     return "domain", host, host
 
 
-def lookup_indicator(raw: str) -> dict:
+def lookup_indicator(raw: str, user_id: str | None = None) -> dict:
     kind, indicator, host = parse_indicator(raw)
     with SessionLocal() as db:
-        prefs = load_prefs(db)
+        prefs = load_prefs(db, user_id)
     st = InvestigationState("lookup", b"", prefs=prefs)
     steps = []
 
